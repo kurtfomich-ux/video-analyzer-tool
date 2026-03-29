@@ -52,6 +52,16 @@ class ZoneDefinition:
 
 
 @dataclass
+class SchedulingConfig:
+    enabled: bool = True
+    idle_skip_seconds: float = 2.0       # seconds to skip when region is empty
+    backtrack_max_seconds: float = 5.0   # max seconds to seek back
+    exit_grace_seconds: float = 3.0      # empty time before switching to idle
+    detection_region: list[tuple[int, int]] | None = None  # polygon ROI (None = full frame)
+    tracking_sample_every_n: int = 1     # process every Nth frame during tracking
+
+
+@dataclass
 class ReportingConfig:
     log_dir: str = "logs/"
     log_interval_seconds: int = 60
@@ -65,6 +75,7 @@ class AppConfig:
     tracking: TrackingConfig
     staff: StaffConfig
     zones: dict[str, ZoneDefinition]
+    scheduling: SchedulingConfig
     reporting: ReportingConfig
 
 
@@ -122,6 +133,20 @@ def load_config(path: str) -> AppConfig:
             points=points,
         )
 
+    sched_raw = raw.get("scheduling", {})
+    det_region_raw = sched_raw.get("detection_region")
+    det_region = (
+        [tuple(p) for p in det_region_raw] if det_region_raw else None
+    )
+    scheduling = SchedulingConfig(
+        enabled=sched_raw.get("enabled", True),
+        idle_skip_seconds=sched_raw.get("idle_skip_seconds", 2.0),
+        backtrack_max_seconds=sched_raw.get("backtrack_max_seconds", 5.0),
+        exit_grace_seconds=sched_raw.get("exit_grace_seconds", 3.0),
+        detection_region=det_region,
+        tracking_sample_every_n=sched_raw.get("tracking_sample_every_n", 1),
+    )
+
     rep_raw = raw.get("reporting", {})
     reporting = ReportingConfig(
         log_dir=rep_raw.get("log_dir", "logs/"),
@@ -135,5 +160,6 @@ def load_config(path: str) -> AppConfig:
         tracking=tracking,
         staff=staff,
         zones=zones,
+        scheduling=scheduling,
         reporting=reporting,
     )

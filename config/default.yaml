@@ -23,6 +23,16 @@ staff:
   classify_every_n_frames: 15  # run ReID every N frames to save compute
   max_feature_templates: 5     # keep N feature templates per staff member
 
+scheduling:
+  enabled: true
+  idle_skip_seconds: 2.0        # seconds to jump forward when detection region is empty
+  backtrack_max_seconds: 5.0    # max seconds to seek back to find exact entry moment
+  exit_grace_seconds: 3.0       # empty region for this long => switch to idle skip mode
+  tracking_sample_every_n: 1    # process every Nth frame during active tracking (1=all)
+  # detection_region — polygon ROI where to look for people (null = full frame)
+  # Set this to the area visible from your camera where people enter
+  detection_region: [[0, 0], [1280, 0], [1280, 720], [0, 720]]
+
 zones:
   cash_register:
     name: "Cash Register"
