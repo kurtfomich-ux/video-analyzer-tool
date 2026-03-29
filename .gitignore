@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.pt
+*.pth
+logs/
+data/staff_registry.json
+.venv/
+venv/
