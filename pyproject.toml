@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "video-analyzer-tool"
+version = "0.1.0"
+description = "Video analytics for flower shop: person detection, staff tracking, zone monitoring"
+requires-python = ">=3.10"
+dependencies = [
+    "ultralytics>=8.0",
+    "opencv-python-headless>=4.8",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "torch>=2.0",
+    "torchvision>=0.15",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov",
+]
+
+[project.scripts]
+video-analyzer = "analyzer.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

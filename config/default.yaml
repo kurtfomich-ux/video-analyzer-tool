@@ -1,0 +1,37 @@
+camera:
+  source: 0                    # 0 = webcam, or path to video file, or RTSP URL
+  resolution: [1280, 720]
+  fps: 15                     # processing FPS cap
+
+detection:
+  model: "yolov8m.pt"         # medium model — good accuracy/speed balance
+  confidence: 0.3             # lowered for partial body detection (legs, torso)
+  iou_threshold: 0.5
+  classes: [0]                # person class only
+  imgsz: 640
+  min_bbox_area: 1500         # filter out tiny false-positive detections (px^2)
+
+tracking:
+  tracker: "bytetrack.yaml"   # ultralytics built-in ByteTrack
+  max_age: 90                 # frames before track is dropped (~6s at 15fps)
+
+staff:
+  time_threshold_seconds: 300  # 5 minutes in-frame => auto-classify as staff
+  feature_match_threshold: 0.55  # cosine similarity for ReID matching
+  registry_path: "data/staff_registry.json"
+  auto_classify: true          # auto-promote long-present people to staff
+  classify_every_n_frames: 15  # run ReID every N frames to save compute
+  max_feature_templates: 5     # keep N feature templates per staff member
+
+zones:
+  cash_register:
+    name: "Cash Register"
+    points: [[100, 400], [400, 400], [400, 700], [100, 700]]
+  entrance:
+    name: "Entrance"
+    points: [[800, 0], [1280, 0], [1280, 720], [800, 720]]
+
+reporting:
+  log_dir: "logs/"
+  log_interval_seconds: 60     # periodic zone-time summaries
+  csv_export: true
